@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#c3193a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Mens">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Mens</title>
+<style>
+/* VOICE: ruhig, zart, privat — wenig Farbe, viel Luft.
+   IDEA: ein kleines Taschen-Tagebuch mit Monatsblatt.
+   PICTURE: der große runde Blutung-Knopf; im Kalender rote Balken wie Pegelstände.
+   COLOUR and TYPE: Weiß, tiefes Rot, ein Hauch Rosé; Figtree.
+   LAYOUT: eine ruhige Spalte, Reiter oben, max. 720px. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#161113);--ink:light-dark(#2a1c21,#f4eaec);--mut:light-dark(#7d6a70,#a8959b);--red:light-dark(#c3193a,#ec4d66);--redd:light-dark(#9c1230,#ff7d90);--rose:light-dark(#fcebee,#33191f);--line:light-dark(#eee2e5,#2e2327);--cell:light-dark(#ffffff,#1e1719);--soft:light-dark(#faf6f7,#1c1517)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.wrap{max-width:720px;margin:0 auto;padding:env(safe-area-inset-top) max(4vw,16px,env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) max(4vw,16px,env(safe-area-inset-left))}
+h2{font-size:15px;font-weight:600;color:var(--mut);margin:28px 0 10px}
+.view[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 0 14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-size:32px;font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0}
+.brand svg{width:30px;height:30px}
+.sync{font-size:13px;color:var(--mut)}
+nav{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr) minmax(0,1.45fr);gap:4px;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:4px;position:sticky;top:calc(8px + env(safe-area-inset-top));z-index:5}
+nav a{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;text-decoration:none;color:var(--mut);font-weight:600;font-size:15px;text-align:center;padding:0 4px;white-space:nowrap}
+@media(max-width:400px){nav a{font-size:14px}}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.08)}
+</style>
+<div class="wrap">
+<header>
+  <h1 class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C16 3 6 14.5 6 20.5a10 10 0 0 0 20 0C26 14.5 16 3 16 3Z" fill="var(--red)"/><path d="M11.5 20.5a4.5 4.5 0 0 0 4.5 4.5" stroke="#fff" stroke-opacity=".6" stroke-width="2" fill="none" stroke-linecap="round"/></svg>Mens</h1>
+  <span class="sync" id="sync" hidden></span>
+</header>
+<nav aria-label="Reiter">
+  <a href="#start" data-v="start">Start</a>
+  <a href="#kalender" data-v="kalender">Kalender</a>
+  <a href="#zusammenfassung" data-v="zusammenfassung">Zusammenfassung</a>
+</nav>
+
+<style>
+.day{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:24px 0 8px}
+.day strong{font-size:19px;font-weight:700;text-align:center;flex:1}
+.day small{display:block;font-size:13px;color:var(--mut);font-weight:500}
+.ib{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);display:grid;place-items:center;flex:none}
+.ib:disabled{opacity:.3;cursor:default}
+.today{display:block;margin:0 auto;border:0;background:none;color:var(--red);font-weight:600;font-size:14px;min-height:32px}
+.today[hidden]{display:none}
+.big{display:grid;place-items:center;margin:18px auto 6px;width:min(62vw,230px);aspect-ratio:1;border-radius:50%;border:3px solid var(--red);background:var(--bg);color:var(--red);font-size:28px;font-weight:800;letter-spacing:-.01em;transition:background .2s,color .2s,transform .15s;box-shadow:0 10px 30px -14px var(--red)}
+.big:active{transform:scale(.97)}
+.big[aria-pressed=true]{background:var(--red);color:#fff}
+.big span{display:flex;flex-direction:column;align-items:center;gap:6px}
+.big svg{width:46px;height:46px}
+.hint{text-align:center;font-size:14px;color:var(--mut);margin:6px 0 0;min-height:22px}
+.opts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.opt{min-height:64px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:14px;font-weight:600;line-height:1.2;padding:8px 4px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px}
+.opt i{display:block;width:10px;border-radius:3px 3px 0 0;background:var(--red);opacity:.85}
+.opt[aria-pressed=true]{border-color:var(--red);background:var(--rose);color:var(--redd)}
+.pain .opt i{width:auto;height:auto;background:none;opacity:1;font-style:normal;display:flex;gap:2px}
+.pain .opt b{width:6px;height:6px;border-radius:50%;background:var(--ink);opacity:.55}
+@media(max-width:420px){.opt{font-size:12.5px}}
+</style>
+<section class="view" id="v-start">
+  <div class="day">
+    <button class="ib" id="prev" aria-label="Vorheriger Tag"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m15 5-7 7 7 7"/></svg></button>
+    <strong id="dlabel"></strong>
+    <button class="ib" id="next" aria-label="Nächster Tag"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m9 5 7 7-7 7"/></svg></button>
+  </div>
+  <button class="today" id="gotoday" hidden>Zurück zu heute</button>
+  <button class="big" id="bleed" aria-pressed="false"><span><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C16 3 6 14.5 6 20.5a10 10 0 0 0 20 0C26 14.5 16 3 16 3Z" fill="currentColor"/></svg>Blutung</span></button>
+  <p class="hint" id="hint"></p>
+  <h2>Stärke der Blutung</h2>
+  <div class="opts" id="flow"></div>
+  <h2>Schmerzen</h2>
+  <div class="opts pain" id="pain"></div>
+</section>
+
+<style>
+.mhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:24px 0 12px}
+.mhead strong{font-size:22px;font-weight:700;flex:1;text-align:center}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.wd{text-align:center;font-size:13px;color:var(--mut);font-weight:600;padding-bottom:2px}
+.c{position:relative;aspect-ratio:.72;border:1px solid var(--line);border-radius:10px;background:var(--cell);padding:4px 0 0;display:flex;flex-direction:column;align-items:center;overflow:hidden}
+.c.out{visibility:hidden}
+.c .n{font-size:14px;font-weight:600;line-height:1.2}
+.c.fut .n{color:var(--mut);font-weight:400}
+.c.now{border:2px solid var(--ink)}
+.c .bar{position:absolute;left:22%;right:22%;bottom:6px;border-radius:4px 4px 2px 2px;background:var(--red)}
+.c .pd{position:absolute;top:22px;display:flex;gap:2px}
+.c .pd b{width:4px;height:4px;border-radius:50%;background:var(--ink);opacity:.5}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:16px;font-size:13px;color:var(--mut);align-items:flex-end}
+.legend span{display:flex;align-items:flex-end;gap:6px}
+.legend i{width:8px;background:var(--red);border-radius:2px 2px 0 0;display:block}
+.legend .dots{display:flex;gap:2px;align-self:center}.legend .dots b{width:4px;height:4px;border-radius:50%;background:var(--ink);opacity:.5}
+</style>
+<section class="view" id="v-kalender" hidden>
+  <div class="mhead">
+    <button class="ib" id="mprev" aria-label="Vorheriger Monat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m15 5-7 7 7 7"/></svg></button>
+    <strong id="mlabel"></strong>
+    <button class="ib" id="mnext" aria-label="Nächster Monat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m9 5 7 7-7 7"/></svg></button>
+  </div>
+  <div class="grid" id="cal"></div>
+  <div class="legend" id="legend"></div>
+  <p class="hint" style="text-align:left">Tippe auf einen Tag, um ihn zu bearbeiten.</p>
+</section>
+
+<style>
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:24px}
+.st{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--soft)}
+.st b{display:block;font-size:clamp(21px,5.5vw,34px);font-weight:800;line-height:1.1;color:var(--red);white-space:nowrap}
+.st span{font-size:13px;color:var(--mut)}
+.next{margin-top:8px;border-radius:14px;padding:14px 16px;background:var(--rose);color:var(--redd);font-weight:600;font-size:15px}
+.next[hidden]{display:none}
+table{width:100%;border-collapse:collapse;margin-top:6px;font-size:15px}
+th{font-size:13px;color:var(--mut);font-weight:600;text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+td{padding:12px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+td.r,th.r{text-align:right}
+.tag{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--red);border-radius:20px;padding:1px 8px;margin-left:6px}
+.mini{display:inline-flex;gap:2px;align-items:flex-end;height:16px;vertical-align:middle;margin-left:4px}
+.mini i{width:4px;background:var(--red);border-radius:1px}
+.empty{text-align:center;color:var(--mut);padding:40px 12px;border:1px dashed var(--line);border-radius:14px;margin-top:24px}
+.note{font-size:13px;color:var(--mut);margin-top:14px}
+.bk{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bk button,.bk label{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--soft);font-weight:600;font-size:15px;cursor:pointer;text-align:center}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 10px;padding-block:14px;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:0;text-align:start;white-space:normal;font-weight:600}.stack td::before{content:attr(data-l);display:block;color:var(--mut);font-size:12px;font-weight:500}.stack td:empty{display:none}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.st{padding:10px}}
+</style>
+<section class="view" id="v-zusammenfassung" hidden>
+  <div id="sum"></div>
+  <h2>Datensicherung</h2>
+  <p class="note" style="margin-top:0">Deine Einträge sind nur auf diesem Handy gespeichert. Sichere sie ab und zu als Datei, zum Beispiel vor einem Handywechsel.</p>
+  <div class="bk">
+    <button id="exp">Sicherung speichern</button>
+    <label>Sicherung laden<input type="file" id="imp" accept=".json,application/json" hidden></label>
+  </div>
+  <p class="note" id="bkmsg" role="status"></p>
+</section>
+</div>
+
+<script>
+{
+const FLOW=['sehr leicht','leicht','mittel','stark','sehr stark'];
+const PAIN=['gar keine','leicht','mittel','stark','sehr stark'];
+const MON=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+const WD=['Mo','Di','Mi','Do','Fr','Sa','So'];
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const addD=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const diff=(a,b)=>Math.round((b-a)/864e5);
+const fmt=d=>pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+d.getFullYear();
+const longFmt=d=>d.toLocaleDateString('de-AT',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const today=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
+
+let days={};            // key -> {b,f,p}
+let sel=today();
+let month=new Date(sel.getFullYear(),sel.getMonth(),1);
+
+/* ---------- storage ---------- */
+const LS='mens-days-v1';
+function loadLocal(){try{days=JSON.parse(localStorage.getItem(LS)||'{}')||{}}catch(e){days={}}}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(days))}catch(e){}}
+function persist(){saveLocal()}
+function setSync(t){$('sync').textContent=t}
+
+function edit(k,fn){
+  const e=Object.assign({b:false,f:0,p:null},days[k]||{});
+  fn(e);
+  if(!e.b){e.f=0}
+  if(!e.b&&e.p==null)delete days[k];else days[k]=e;
+  renderAll();persist(k);
+}
+
+/* ---------- start ---------- */
+$('flow').innerHTML=FLOW.map((t,i)=>`<button class="opt" data-f="${i+1}" aria-pressed="false"><i style="height:${6+i*5}px"></i>${t}</button>`).join('');
+$('pain').innerHTML=PAIN.map((t,i)=>`<button class="opt" data-p="${i}" aria-pressed="false"><i>${'<b></b>'.repeat(i)||'<b style="opacity:0"></b>'}</i>${t}</button>`).join('');
+
+function renderStart(){
+  const k=key(sel),e=days[k]||{},t=today();
+  const dd=diff(sel,t);
+  $('dlabel').innerHTML=(dd===0?'Heute':dd===1?'Gestern':longFmt(sel).split(',')[0])+`<small>${fmt(sel)}</small>`;
+  $('next').disabled=dd<=0;
+  $('gotoday').hidden=dd===0;
+  $('bleed').setAttribute('aria-pressed',!!e.b);
+  document.querySelectorAll('#flow .opt').forEach(b=>b.setAttribute('aria-pressed',!!e.b&&+b.dataset.f===e.f));
+  document.querySelectorAll('#pain .opt').forEach(b=>b.setAttribute('aria-pressed',e.p!=null&&+b.dataset.p===e.p));
+  $('hint').textContent=e.b?`Blutung erfasst · ${FLOW[e.f-1]||'mittel'}`:'Tippe auf „Blutung“, um diesen Tag zu erfassen.';
+}
+$('bleed').onclick=()=>edit(key(sel),e=>{if(e.b){e.b=false}else{e.b=true;e.f=e.f||3}});
+$('flow').onclick=ev=>{const b=ev.target.closest('[data-f]');if(b)edit(key(sel),e=>{e.b=true;e.f=+b.dataset.f})};
+$('pain').onclick=ev=>{const b=ev.target.closest('[data-p]');if(b)edit(key(sel),e=>{const v=+b.dataset.p;e.p=e.p===v?null:v})};
+$('prev').onclick=()=>{sel=addD(sel,-1);renderStart()};
+$('next').onclick=()=>{if(sel<today()){sel=addD(sel,1);renderStart()}};
+$('gotoday').onclick=()=>{sel=today();renderStart()};
+
+/* ---------- kalender ---------- */
+function renderCal(){
+  const y=month.getFullYear(),m=month.getMonth(),t=today();
+  $('mlabel').textContent=MON[m]+' '+y;
+  const first=(new Date(y,m,1).getDay()+6)%7, n=new Date(y,m+1,0).getDate();
+  let h=WD.map(w=>`<div class="wd">${w}</div>`).join('');
+  for(let i=0;i<first;i++)h+='<div class="c out"></div>';
+  for(let d=1;d<=n;d++){
+    const dt=new Date(y,m,d),k=key(dt),e=days[k],fut=dt>t;
+    const bar=e&&e.b?`<span class="bar" style="height:${8+(e.f||3)*11}%"></span>`:'';
+    const pd=e&&e.p?`<span class="pd">${'<b></b>'.repeat(e.p)}</span>`:'';
+    const lab=fmt(dt)+(e&&e.b?', Blutung '+FLOW[(e.f||3)-1]:', keine Blutung')+(e&&e.p!=null?', Schmerzen '+PAIN[e.p]:'');
+    h+=`<button class="c${fut?' fut':''}${+dt===+t?' now':''}" data-k="${k}" ${fut?'disabled':''} aria-label="${lab}"><span class="n">${d}</span>${pd}${bar}</button>`;
+  }
+  $('cal').innerHTML=h;
+  const tm=today();$('mnext').disabled=y>tm.getFullYear()||(y===tm.getFullYear()&&m>=tm.getMonth());
+}
+$('legend').innerHTML=FLOW.map((t,i)=>`<span><i style="height:${5+(i+1)*3}px"></i>${t}</span>`).join('')+`<span><span class="dots"><b></b><b></b></span>Schmerzen</span>`;
+$('cal').onclick=ev=>{const c=ev.target.closest('[data-k]');if(!c||c.disabled)return;sel=parse(c.dataset.k);location.hash='start'};
+$('mprev').onclick=()=>{month=new Date(month.getFullYear(),month.getMonth()-1,1);renderCal()};
+$('mnext').onclick=()=>{month=new Date(month.getFullYear(),month.getMonth()+1,1);renderCal()};
+
+/* ---------- zusammenfassung ---------- */
+function periods(){
+  const ks=Object.keys(days).filter(k=>days[k].b).sort();
+  const out=[];
+  for(const k of ks){
+    const d=parse(k),e=days[k],last=out[out.length-1];
+    if(last&&diff(last.end,d)===1){last.end=d;last.days.push(e)}
+    else out.push({start:d,end:d,days:[e]});
+  }
+  return out;
+}
+function renderSum(){
+  const all=periods(),t=today(),lim=new Date(t.getFullYear()-1,t.getMonth(),t.getDate());
+  const ps=all.filter(p=>p.end>=lim);
+  if(!ps.length){$('sum').innerHTML='<div class="empty">Noch keine Blutungen in den letzten 12 Monaten erfasst.<br>Tippe auf der Startseite auf „Blutung“.</div>';return}
+  const cyc=[];for(let i=1;i<all.length;i++)if(all[i].start>=lim)cyc.push(diff(all[i-1].start,all[i].start));
+  const avg=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):null;
+  const dur=ps.map(p=>diff(p.start,p.end)+1);
+  const ac=avg(cyc),ad=avg(dur),lastP=all[all.length-1];
+  const running=diff(lastP.end,t)<=1;
+  const nextD=ac?addD(lastP.start,ac):null;
+  let h=`<div class="stats">
+    <div class="st"><b>${ps.length}</b><span>Blutungen in 12 Monaten</span></div>
+    <div class="st"><b>${ad} ${ad===1?'Tag':'Tage'}</b><span>Ø Dauer</span></div>
+    <div class="st"><b>${ac?ac+' Tage':'–'}</b><span>Ø Zykluslänge</span></div></div>`;
+  h+=`<div class="next" ${nextD&&!running?'':'hidden'}>Nächste Blutung voraussichtlich um den ${nextD?fmt(nextD):''}</div>`;
+  h+=`<h2>Blutungen der letzten 12 Monate</h2><table class="stack"><thead><tr><th>Beginn</th><th>Ende</th><th class="r">Dauer</th><th>Verlauf</th><th>Stärkste Schmerzen</th><th class="r">Zyklus</th></tr></thead><tbody>`;
+  for(const p of ps.slice().reverse()){
+    const i=all.indexOf(p),nx=all[i+1];
+    const isRun=p===lastP&&running;
+    const mp=Math.max(-1,...p.days.map(e=>e.p==null?-1:e.p));
+    const mini=p.days.map(e=>`<i style="height:${3+(e.f||3)*2.6}px"></i>`).join('');
+    const n=diff(p.start,p.end)+1;
+    h+=`<tr><td data-l="Beginn">${fmt(p.start)}</td><td data-l="Ende">${isRun?'<span class="tag">läuft</span>':fmt(p.end)}</td><td class="r" data-l="Dauer">${n} ${n===1?'Tag':'Tage'}</td><td data-l="Verlauf"><span class="mini">${mini}</span></td><td data-l="Max. Schmerz">${mp<0?'–':PAIN[mp]}</td><td class="r" data-l="Zyklus">${nx?diff(p.start,nx.start)+' Tage':'–'}</td></tr>`;
+  }
+  h+='</tbody></table><p class="note">Zyklus = Tage vom Beginn einer Blutung bis zum Beginn der nächsten. Die Vorhersage ist ein einfacher Durchschnitt und keine medizinische Aussage.</p>';
+  $('sum').innerHTML=h;
+}
+
+/* ---------- routing ---------- */
+const VIEWS=['start','kalender','zusammenfassung'];
+function route(){
+  const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'start';
+  VIEWS.forEach(x=>$('v-'+x).hidden=x!==v);
+  document.querySelectorAll('nav a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  if(v==='kalender'){month=new Date(sel.getFullYear(),sel.getMonth(),1)}
+  renderAll();
+}
+function renderAll(){renderStart();renderCal();renderSum()}
+window.addEventListener('hashchange',route);
+
+loadLocal();route();setSync('Auf diesem Handy gespeichert');
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+
+$('exp').onclick=async()=>{
+  const data=JSON.stringify({app:'Mens',version:1,exported:new Date().toISOString(),days},null,1);
+  const name='mens-sicherung-'+key(today())+'.json';
+  const file=new File([data],name,{type:'application/json'});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Mens Sicherung'});$('bkmsg').textContent='Sicherung erstellt.';return}}catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);$('bkmsg').textContent='Sicherung gespeichert: '+name;
+};
+$('imp').onchange=async ev=>{
+  const f=ev.target.files[0];ev.target.value='';if(!f)return;
+  try{
+    const o=JSON.parse(await f.text());const src=o&&o.days&&typeof o.days==='object'?o.days:null;
+    if(!src)throw 0;
+    let n=0;
+    for(const k in src){if(!/^\d{4}-\d{2}-\d{2}$/.test(k))continue;const x=src[k]||{};
+      const e={b:!!x.b,f:Math.min(5,Math.max(0,+x.f||0)),p:x.p==null?null:Math.min(4,Math.max(0,+x.p||0))};
+      if(e.b&&!e.f)e.f=3; if(!e.b)e.f=0;
+      if(e.b||e.p!=null){days[k]=e;n++}}
+    saveLocal();renderAll();$('bkmsg').textContent=n+' Tage aus der Sicherung übernommen.';
+  }catch(e){$('bkmsg').textContent='Diese Datei ist keine gültige Mens-Sicherung.'}
+};
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){renderAll()}});
+}
+</script>
+</body>
+</html>
